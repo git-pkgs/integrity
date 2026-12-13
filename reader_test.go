@@ -228,6 +228,16 @@ func TestResultVerifyUsesStrongestAlgorithm(t *testing.T) {
 			entries: sriEntry(SHA384, "artifact") + " " + sriEntry(SHA512, "first") + " " + sriEntry(SHA512, "second"),
 			wantErr: true,
 		},
+		{
+			name:    "weaker match between stronger mismatches",
+			entries: sriEntry(SHA512, "first") + " " + sriEntry(SHA384, "artifact") + " " + sriEntry(SHA512, "second"),
+			wantErr: true,
+		},
+		{
+			name:    "weaker match after stronger mismatches",
+			entries: sriEntry(SHA512, "first") + " " + sriEntry(SHA512, "second") + " " + sriEntry(SHA384, "artifact"),
+			wantErr: true,
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
