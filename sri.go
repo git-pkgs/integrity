@@ -66,13 +66,28 @@ func decodeBase64Digest(algorithm Algorithm, encoded string) ([]byte, error) {
 // standard base64, and one space between entries. MD5 and SHA-1 digests have
 // no SRI encoding and are left out.
 func FormatSRI(sri SRI) string {
-	entries := make([]string, 0, len(sri))
+	size := 0
 	for _, digest := range sri {
-		if entry := digest.SRI(); entry != "" {
-			entries = append(entries, entry)
+		if digest.algorithm.sri() {
+			size += len(digest.algorithm.String()) + 1 + base64.StdEncoding.EncodedLen(len(digest.bytes))
 		}
 	}
-	return strings.Join(entries, " ")
+	buf := make([]byte, size+len(sri)) // len(sri) bounds the separators
+	pos := 0
+	for _, digest := range sri {
+		if !digest.algorithm.sri() {
+			continue
+		}
+		if pos > 0 {
+			buf[pos] = ' '
+			pos++
+		}
+		n := copy(buf[pos:], digest.algorithm.String())
+		buf[pos+n] = '-'
+		base64.StdEncoding.Encode(buf[pos+n+1:], digest.bytes)
+		pos += n + 1 + base64.StdEncoding.EncodedLen(len(digest.bytes))
+	}
+	return string(buf[:pos])
 }
 
 func strongestAlgorithm(sri SRI) (Algorithm, error) {

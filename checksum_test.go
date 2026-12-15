@@ -136,6 +136,9 @@ func TestWeakDigestsHaveNoSRIEncoding(t *testing.T) {
 	if got, want := FormatSRI(append(SRI{sha1Digest}, strong...)), sriEntry(SHA256, "hello"); got != want {
 		t.Errorf("FormatSRI = %q, want only the SRI entry %q", got, want)
 	}
+	if got := FormatSRI(SRI{sha1Digest}); got != "" {
+		t.Errorf("FormatSRI = %q, want no entry for a weak-only list", got)
+	}
 }
 
 func TestReaderCalculatesWeakAlgorithms(t *testing.T) {
