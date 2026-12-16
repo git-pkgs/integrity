@@ -72,22 +72,19 @@ func FormatSRI(sri SRI) string {
 			size += len(digest.algorithm.String()) + 1 + base64.StdEncoding.EncodedLen(len(digest.bytes))
 		}
 	}
-	buf := make([]byte, size+len(sri)) // len(sri) bounds the separators
-	pos := 0
+	buf := make([]byte, 0, size+len(sri)) // len(sri) bounds the separators
 	for _, digest := range sri {
 		if !digest.algorithm.sri() {
 			continue
 		}
-		if pos > 0 {
-			buf[pos] = ' '
-			pos++
+		if len(buf) > 0 {
+			buf = append(buf, ' ')
 		}
-		n := copy(buf[pos:], digest.algorithm.String())
-		buf[pos+n] = '-'
-		base64.StdEncoding.Encode(buf[pos+n+1:], digest.bytes)
-		pos += n + 1 + base64.StdEncoding.EncodedLen(len(digest.bytes))
+		buf = append(buf, digest.algorithm.String()...)
+		buf = append(buf, '-')
+		buf = base64.StdEncoding.AppendEncode(buf, digest.bytes)
 	}
-	return string(buf[:pos])
+	return string(buf)
 }
 
 func strongestAlgorithm(sri SRI) (Algorithm, error) {
